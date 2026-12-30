@@ -55,3 +55,20 @@ npx tsc --noEmit --incremental false
 ```
 
 With permission to contact the npm registry, run `npm audit` to check for known dependency vulnerabilities.
+
+## Local load test
+
+The production build was tested on a single Windows PC. Each group of simulated visitors started together. A first visit fetched the homepage and 10 directly referenced JavaScript and CSS assets. A returning visit reused those assets and revalidated the homepage. The timings below measure HTTP completion and exclude browser rendering, map requests, and CDN latency.
+
+| Local server processes | Simulated visitors | First-visit p95 | Returning-visit p95 | Failed visits |
+| --- | ---: | ---: | ---: | ---: |
+| 1 | 10 | 437 ms | 20 ms | 0 |
+| 1 | 100 | 1.37 s | 231 ms | 0 |
+| 1 | 1,000 | 11.33 s | 1.44 s | 0 |
+| 2 | 1,000 | 16.41 s | 1.36 s | 0 |
+
+At 1,000 first visits, the app served 11,000 requests and approximately 210 MB of response bodies. The homepage advertises shared caching and sends an ETag. Every returning homepage request received HTTP 304. Versioned assets advertise a one-year immutable cache lifetime. Splitting traffic across two processes on the same PC increased first-visit latency in this run.
+
+The demo has no database, file uploads, or server-side jobs. Redis, worker queues, and database indexes are relevant if a future backend introduces shared queries, uploads, or persistent data.
+
+Hosted capacity remains unverified. On an authorized staging deployment, repeat the 10-, 100-, and 1,000-visitor tests with empty and warm caches. Record p95 completion time, error rates, CDN cache hits, and hosting concurrency and bandwidth limits. Check map readiness separately with a small browser sample to limit traffic to OpenFreeMap.
