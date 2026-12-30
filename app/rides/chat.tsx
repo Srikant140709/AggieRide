@@ -58,7 +58,7 @@ function Thread({ driver, messages, onSend }: {
       <form className="flex flex-wrap gap-2 p-4 sm:flex-nowrap" onSubmit={(event) => {
         event.preventDefault();
         const text = draft.trim();
-        if (text) {
+        if (text && text.length <= 1000) {
           onSend(text);
           setDraft("");
         }

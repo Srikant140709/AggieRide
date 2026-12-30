@@ -5,15 +5,28 @@ export function OfferRide({ driver, onOffer }: { driver: Driver; onOffer: (ride:
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const fields = new FormData(event.currentTarget);
-    const pickup = String(fields.get("pickup")).trim();
-    const destination = String(fields.get("destination")).trim();
-    const vehicle = String(fields.get("vehicle")).trim();
-    if (!pickup || !destination || !vehicle) return;
+    const readText = (name: string) => {
+      const value = fields.get(name);
+      return typeof value === "string" ? value.trim() : "";
+    };
+    const pickup = readText("pickup");
+    const destination = readText("destination");
+    const vehicle = readText("vehicle");
+    const date = readText("date");
+    const time = readText("time");
+    const seatsInput = readText("seats");
+    const expenseInput = readText("expenseShare");
+    const seats = Number(seatsInput);
+    const expenseShare = Number(expenseInput);
+
+    if ([pickup, destination, vehicle].some((value) => !value || value.length > 60)) return;
+    if (!date || !time || !event.currentTarget.reportValidity()) return;
+    if (!seatsInput || !Number.isInteger(seats) || seats < 1 || seats > 6) return;
+    if (!expenseInput || !Number.isInteger(expenseShare) || expenseShare < 0 || expenseShare > 999) return;
 
     onOffer({
       id: crypto.randomUUID(), driver, pickup, destination, vehicle,
-      date: String(fields.get("date")), time: String(fields.get("time")),
-      seats: Number(fields.get("seats")), expenseShare: Number(fields.get("expenseShare")),
+      date, time, seats, expenseShare,
     });
   }
 
